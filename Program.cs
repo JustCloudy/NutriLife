@@ -6,6 +6,7 @@ builder.Services.AddSingleton<WaterService>();
 builder.Services.AddSingleton<WeightService>();
 builder.Services.AddSingleton<ReminderService>();
 builder.Services.AddSingleton<ShoppingService>();
+builder.Services.AddSingleton<ProfileService>(); // US31 – Vnos osebnih podatkov uporabnika
 
 var app = builder.Build();
 
