@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NutriLife.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ae042f26f8f8a92ff8b24e84dc9536baf064b77e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+47368d7779ef75d6b08eb105d26b4b7830501bd6")]
 [assembly: System.Reflection.AssemblyProductAttribute("NutriLife.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NutriLife.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
