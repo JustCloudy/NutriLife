@@ -66,3 +66,15 @@ C:/Users/hriba/NutriLife/NutriLife.Api/obj/Debug/net10.0/ref/NutriLife.Api.dll
 /home/anaj/Documents/šola/drugi_letnik/rgis/NutriLife/obj/Debug/net10.0/NutriLife.Api.pdb
 /home/anaj/Documents/šola/drugi_letnik/rgis/NutriLife/obj/Debug/net10.0/NutriLife.Api.genruntimeconfig.cache
 /home/anaj/Documents/šola/drugi_letnik/rgis/NutriLife/obj/Debug/net10.0/ref/NutriLife.Api.dll
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.csproj.AssemblyReference.cache
+D:\NutriLife\obj\Debug\net10.0\rpswa.dswa.cache.json
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.GeneratedMSBuildEditorConfig.editorconfig
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.AssemblyInfoInputs.cache
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.AssemblyInfo.cs
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.csproj.CoreCompileInputs.cache
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.MvcApplicationPartsAssemblyInfo.cs
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.MvcApplicationPartsAssemblyInfo.cache
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.sourcelink.json
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.dll
+D:\NutriLife\obj\Debug\net10.0\refint\NutriLife.Api.dll
+D:\NutriLife\obj\Debug\net10.0\NutriLife.Api.pdb

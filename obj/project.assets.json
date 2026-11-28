@@ -118,19 +118,19 @@
     ]
   },
   "packageFolders": {
-    "/home/anaj/.nuget/packages/": {}
+    "C:\\Users\\Tomaž\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/anaj/Documents/šola/drugi_letnik/rgis/NutriLife/NutriLife.Api.csproj",
+      "projectUniqueName": "D:\\NutriLife\\NutriLife.Api.csproj",
       "projectName": "NutriLife.Api",
-      "projectPath": "/home/anaj/Documents/šola/drugi_letnik/rgis/NutriLife/NutriLife.Api.csproj",
-      "packagesPath": "/home/anaj/.nuget/packages/",
-      "outputPath": "/home/anaj/Documents/šola/drugi_letnik/rgis/NutriLife/obj/",
+      "projectPath": "D:\\NutriLife\\NutriLife.Api.csproj",
+      "packagesPath": "C:\\Users\\Tomaž\\.nuget\\packages\\",
+      "outputPath": "D:\\NutriLife\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/home/anaj/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\Tomaž\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -190,7 +190,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/home/anaj/.dotnet/sdk/10.0.404/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
