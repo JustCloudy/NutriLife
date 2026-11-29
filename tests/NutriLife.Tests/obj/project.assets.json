@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 3,
   "targets": {
     "net10.0": {
       "coverlet.collector/10.1.1": {
@@ -1791,33 +1791,39 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Tomaž\\.nuget\\packages\\": {}
+    "C:\\Users\\David\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\NutriLife\\tests\\NutriLife.Tests\\NutriLife.Tests.csproj",
+      "projectUniqueName": "C:\\Users\\David\\Desktop\\NutriLife\\NutriLife\\tests\\NutriLife.Tests\\NutriLife.Tests.csproj",
       "projectName": "NutriLife.Tests",
-      "projectPath": "D:\\NutriLife\\tests\\NutriLife.Tests\\NutriLife.Tests.csproj",
-      "packagesPath": "C:\\Users\\Tomaž\\.nuget\\packages\\",
-      "outputPath": "D:\\NutriLife\\tests\\NutriLife.Tests\\obj\\",
+      "projectPath": "C:\\Users\\David\\Desktop\\NutriLife\\NutriLife\\tests\\NutriLife.Tests\\NutriLife.Tests.csproj",
+      "packagesPath": "C:\\Users\\David\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\David\\Desktop\\NutriLife\\NutriLife\\tests\\NutriLife.Tests\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\Tomaž\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\David\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "D:\\NutriLife\\NutriLife.Api.csproj": {
-              "projectPath": "D:\\NutriLife\\NutriLife.Api.csproj"
+            "C:\\Users\\David\\Desktop\\NutriLife\\NutriLife\\NutriLife.Api.csproj": {
+              "projectPath": "C:\\Users\\David\\Desktop\\NutriLife\\NutriLife\\NutriLife.Api.csproj"
             }
           }
         }
@@ -1832,11 +1838,10 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "10.0.200"
     },
     "frameworks": {
       "net10.0": {
-        "framework": "net10.0",
         "targetAlias": "net10.0",
         "dependencies": {
           "MSTest.TestAdapter": {
@@ -1872,7 +1877,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
