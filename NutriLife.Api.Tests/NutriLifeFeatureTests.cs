@@ -14,10 +14,31 @@ public sealed class NutriLifeFeatureTests
     private static readonly JsonSerializerOptions JsonOptions = CreateJsonOptions();
 
     [TestMethod]
+    public async Task Test_WeatherForecast_RemainsAvailableAndOpenApiIsAvailableInDevelopment()
+    {
+        using (var productionFactory = new ApiFactory())
+        using (var productionClient = productionFactory.CreateApiClient())
+        {
+            var response = await productionClient.GetAsync("/weatherforecast");
+            var forecasts = await response.Content.ReadFromJsonAsync<List<JsonElement>>(JsonOptions);
+
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            Assert.AreEqual(5, forecasts?.Count);
+            Assert.IsTrue(forecasts!.All(item => item.TryGetProperty("temperatureF", out _)));
+        }
+
+        using var developmentFactory = new ApiFactory("Development");
+        using var developmentClient = developmentFactory.CreateApiClient();
+        var openApiResponse = await developmentClient.GetAsync("/openapi/v1.json");
+        Assert.AreEqual(HttpStatusCode.OK, openApiResponse.StatusCode);
+        StringAssert.Contains(await openApiResponse.Content.ReadAsStringAsync(), "openapi");
+    }
+
+    [TestMethod]
     public async Task Test_GetProducts_ReturnsNutritionAndHandlesMissingProduct()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
 
         var products = await client.GetFromJsonAsync<List<Product>>("/api/products", JsonOptions);
         Assert.IsNotNull(products);
@@ -37,7 +58,7 @@ public sealed class NutriLifeFeatureTests
     public async Task Test_SetGoal_ValidatesStoresAndReturnsGoal()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
 
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.GetAsync("/api/users/tilen/goal")).StatusCode);
         Assert.AreEqual(HttpStatusCode.NoContent,
@@ -58,7 +79,7 @@ public sealed class NutriLifeFeatureTests
     public async Task Test_SearchRecipes_FiltersByNameIngredientAndRestriction()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
 
         var all = await client.GetFromJsonAsync<List<Recipe>>("/api/recipes", JsonOptions);
         Assert.AreEqual(2, all?.Count);
@@ -84,7 +105,7 @@ public sealed class NutriLifeFeatureTests
     public async Task Test_GetRecipe_ReturnsDetailsAndNutritionForServings()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
 
         var recipeResponse = await client.GetAsync("/api/recipes/overnight-oats");
         var recipe = await recipeResponse.Content.ReadFromJsonAsync<Recipe>(JsonOptions);
@@ -110,7 +131,7 @@ public sealed class NutriLifeFeatureTests
     public async Task Test_Favorites_AddListAndRemoveRecipe()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
 
         const string favoritesUrl = "/api/users/tilen/favorites";
         var empty = await client.GetFromJsonAsync<List<Recipe>>(favoritesUrl, JsonOptions);
@@ -142,7 +163,7 @@ public sealed class NutriLifeFeatureTests
     public async Task Test_RemainingNutrition_UsesDailyTargetAndDatedIntake()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
         const string date = "2026-11-29";
 
         Assert.AreEqual(HttpStatusCode.NotFound,

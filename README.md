@@ -14,6 +14,7 @@ By default the API stores goals, daily targets, food intake, and favorites in `d
 
 | Method | Route | Purpose |
 | --- | --- | --- |
+| `GET` | `/weatherforecast` | ASP.NET Core starter example that returns five sample forecasts |
 | `GET` | `/api/products` | List sample products and nutrition per 100 g |
 | `GET` | `/api/products/{id}` | Show one product's calories and macros |
 | `PUT` / `GET` | `/api/users/{userId}/goal` | Set or view a dietary goal (`LoseWeight`, `MaintainWeight`, `GainMuscle`) |
@@ -27,10 +28,12 @@ By default the API stores goals, daily targets, food intake, and favorites in `d
 
 Nutrition values are sample data for a school prototype, not dietary or medical advice. The API identifies users by the route parameter and does not include authentication; do not expose it as a production service.
 
+The OpenAPI document is available at `/openapi/v1.json` in the Development environment.
+
 ## Tests and coverage
 
 ```sh
 dotnet test NutriLife.slnx
 ```
 
-The test project uses MSTest and Coverlet. GitHub Actions runs the tests on every push and pull request, requires 100% line coverage, and publishes the TRX test report.
+The test project uses MSTest and Coverlet. GitHub Actions runs the tests on every push and pull request, requires 100% line coverage for the API code (excluding generated OpenAPI source), and publishes the TRX test report.

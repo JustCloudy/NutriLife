@@ -8,11 +8,20 @@ namespace NutriLife.Api.Tests;
 
 internal sealed class ApiFactory : WebApplicationFactory<Program>
 {
+    private readonly string _environment;
+
     public string DataDirectory { get; } = Path.Combine(Path.GetTempPath(), "NutriLife.Api.Tests", Guid.NewGuid().ToString("N"));
+
+    public ApiFactory(string environment = "Production") => _environment = environment;
+
+    public HttpClient CreateApiClient() => CreateClient(new WebApplicationFactoryClientOptions
+    {
+        BaseAddress = new Uri("https://localhost")
+    });
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Production");
+        builder.UseEnvironment(_environment);
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<NutriLifeStore>();
