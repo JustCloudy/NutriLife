@@ -1,0 +1,44 @@
+name: Unit tests and coverage
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore NutriLife.slnx
+
+      - name: Run tests and enforce 100% line coverage
+        run: >-
+          dotnet test NutriLife.slnx --no-restore
+          --logger "trx;LogFileName=nutrilife-tests.trx"
+          --results-directory TestResults
+          -p:CollectCoverage=true
+          -p:Threshold=100
+          -p:ThresholdType=line
+          -p:ThresholdStat=total
+          -p:CoverletOutputFormat=cobertura
+
+      - name: Publish test report
+        if: ${{ success() || failure() }}
+        uses: dorny/test-reporter@v3.0.0
+        with:
+          name: NutriLife unit tests
+          path: '**/TestResults/*.trx'
+          reporter: dotnet-trx
