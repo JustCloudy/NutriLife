@@ -6,7 +6,6 @@ builder.Services.AddSingleton<WaterService>();
 builder.Services.AddSingleton<WeightService>();
 builder.Services.AddSingleton<ReminderService>();
 builder.Services.AddSingleton<ShoppingService>();
-builder.Services.AddSingleton<ProfileService>(); // US31 – Vnos osebnih podatkov uporabnika
 builder.Services.AddSingleton<ActivityCalorieService>();
 builder.Services.AddSingleton<NutritionGoalService>();
 builder.Services.AddSingleton<DailyTargetService>();
@@ -14,6 +13,7 @@ builder.Services.AddSingleton<StepService>();
 builder.Services.AddSingleton<ActivityLogService>();
 builder.Services.AddSingleton<ProfileService>();
 builder.Services.AddSingleton<ActivityLevelService>();
+builder.Services.AddSingleton<DietaryRestrictionsService>();
 
 var app = builder.Build();
 
@@ -59,6 +59,7 @@ app.MapStepEndpoints();
 app.MapActivityLogEndpoints();
 app.MapProfileEndpoints();
 app.MapActivityLevelEndpoints();
+app.MapDietaryRestrictionsEndpoints();
 
 app.Run();
 
