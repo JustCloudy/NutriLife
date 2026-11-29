@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="NutriLife.Api.csproj" />
+  <Project Path="NutriLife.Api.Tests/NutriLife.Api.Tests.csproj" />
+</Solution>

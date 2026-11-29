@@ -15,4 +15,10 @@
     <Compile Remove="tests/**/*.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="NutriLife.Api.Tests/**/*.cs" />
+    <Content Remove="NutriLife.Api.Tests/**" />
+    <None Remove="NutriLife.Api.Tests/**" />
+  </ItemGroup>
+
 </Project>

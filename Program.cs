@@ -1,4 +1,9 @@
+using NutriLife.Api;
+using System.Text.Json.Serialization;
+
 var builder = WebApplication.CreateBuilder(args);
+var dataFile = builder.Configuration["Data:FilePath"]
+    ?? Path.Combine(AppContext.BaseDirectory, "data", "nutrilife.json");
 
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<AuthService>();
@@ -17,6 +22,10 @@ builder.Services.AddSingleton<DietaryRestrictionsService>();
 builder.Services.AddSingleton<FoodService>();
 builder.Services.AddSingleton<FoodLogService>();
 
+builder.Services.AddSingleton(new NutriLifeStore(dataFile));
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
 var app = builder.Build();
 
 app.MapOpenApi();
@@ -29,6 +38,8 @@ app.UseSwaggerUI(options =>
 });
 
 app.UseHttpsRedirection();
+
+app.MapNutriLifeEndpoints();
 
 var summaries = new[]
 {
@@ -66,6 +77,8 @@ app.MapFoodEndpoints();
 app.MapFoodLogEndpoints();
 
 app.Run();
+
+public partial class Program { }
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
