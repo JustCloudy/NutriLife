@@ -14,6 +14,8 @@ builder.Services.AddSingleton<ActivityLogService>();
 builder.Services.AddSingleton<ProfileService>();
 builder.Services.AddSingleton<ActivityLevelService>();
 builder.Services.AddSingleton<DietaryRestrictionsService>();
+builder.Services.AddSingleton<FoodService>();
+builder.Services.AddSingleton<FoodLogService>();
 
 var app = builder.Build();
 
@@ -60,6 +62,8 @@ app.MapActivityLogEndpoints();
 app.MapProfileEndpoints();
 app.MapActivityLevelEndpoints();
 app.MapDietaryRestrictionsEndpoints();
+app.MapFoodEndpoints();
+app.MapFoodLogEndpoints();
 
 app.Run();
 

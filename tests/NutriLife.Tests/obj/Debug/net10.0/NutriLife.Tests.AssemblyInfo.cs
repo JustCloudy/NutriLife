@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NutriLife.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+abe712febfecdf06af1a992f3f25ffecd404ea1b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dacaa3a502c11fa0f57ff2964c118c88a5784481")]
 [assembly: System.Reflection.AssemblyProductAttribute("NutriLife.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NutriLife.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
