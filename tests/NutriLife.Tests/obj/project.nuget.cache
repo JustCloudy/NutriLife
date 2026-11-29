@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "dgSpecHash": "OiBYMNwUfTQ=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\David\\Desktop\\NutriLife\\NutriLife\\tests\\NutriLife.Tests\\NutriLife.Tests.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\David\\.nuget\\packages\\coverlet.collector\\10.1.1\\coverlet.collector.10.1.1.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.applicationinsights\\2.23.0\\microsoft.applicationinsights.2.23.0.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.13\\microsoft.aspnetcore.openapi.10.0.13.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.codecoverage\\18.12.0\\microsoft.codecoverage.18.12.0.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.net.test.sdk\\18.12.0\\microsoft.net.test.sdk.18.12.0.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.openapi\\2.12.2\\microsoft.openapi.2.12.2.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.testing.extensions.telemetry\\2.5.3\\microsoft.testing.extensions.telemetry.2.5.3.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.testing.extensions.trxreport.abstractions\\2.5.3\\microsoft.testing.extensions.trxreport.abstractions.2.5.3.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.testing.platform\\2.5.3\\microsoft.testing.platform.2.5.3.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.testing.platform.msbuild\\2.5.3\\microsoft.testing.platform.msbuild.2.5.3.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.testplatform.objectmodel\\18.12.0\\microsoft.testplatform.objectmodel.18.12.0.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\microsoft.testplatform.testhost\\18.12.0\\microsoft.testplatform.testhost.18.12.0.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\mstest.analyzers\\4.5.3\\mstest.analyzers.4.5.3.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\mstest.testadapter\\4.5.3\\mstest.testadapter.4.5.3.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\mstest.testframework\\4.5.3\\mstest.testframework.4.5.3.nupkg.sha512",
+    "C:\\Users\\David\\.nuget\\packages\\swashbuckle.aspnetcore.swaggerui\\11.0.1\\swashbuckle.aspnetcore.swaggerui.11.0.1.nupkg.sha512"
+  ],
+  "logs": []
+}

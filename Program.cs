@@ -5,9 +5,22 @@ var builder = WebApplication.CreateBuilder(args);
 var dataFile = builder.Configuration["Data:FilePath"]
     ?? Path.Combine(AppContext.BaseDirectory, "data", "nutrilife.json");
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<AuthService>();
+builder.Services.AddSingleton<WaterService>();
+builder.Services.AddSingleton<WeightService>();
+builder.Services.AddSingleton<ReminderService>();
+builder.Services.AddSingleton<ShoppingService>();
+builder.Services.AddSingleton<ActivityCalorieService>();
+builder.Services.AddSingleton<NutritionGoalService>();
+builder.Services.AddSingleton<DailyTargetService>();
+builder.Services.AddSingleton<StepService>();
+builder.Services.AddSingleton<ActivityLogService>();
+builder.Services.AddSingleton<ProfileService>();
+builder.Services.AddSingleton<ActivityLevelService>();
+builder.Services.AddSingleton<DietaryRestrictionsService>();
+builder.Services.AddSingleton<FoodService>();
+builder.Services.AddSingleton<FoodLogService>();
 
 builder.Services.AddSingleton(new NutriLifeStore(dataFile));
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -15,11 +28,14 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+app.MapOpenApi();
+
+app.UseSwaggerUI(options =>
 {
-    app.MapOpenApi();
-}
+    options.SwaggerEndpoint(
+        "/openapi/v1.json",
+        "NutriLife API v1");
+});
 
 app.UseHttpsRedirection();
 
@@ -43,6 +59,22 @@ app.MapGet("/weatherforecast", () =>
     return forecast;
 })
 .WithName("GetWeatherForecast");
+
+app.MapAuthEndpoints();
+app.MapWaterEndpoints();
+app.MapWeightEndpoints();
+app.MapReminderEndpoints();
+app.MapShoppingEndpoints();
+app.MapActivityCalorieEndpoints();
+app.MapNutritionGoalEndpoints();
+app.MapDailyTargetEndpoints();
+app.MapStepEndpoints();
+app.MapActivityLogEndpoints();
+app.MapProfileEndpoints();
+app.MapActivityLevelEndpoints();
+app.MapDietaryRestrictionsEndpoints();
+app.MapFoodEndpoints();
+app.MapFoodLogEndpoints();
 
 app.Run();
 
