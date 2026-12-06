@@ -46,6 +46,15 @@ builder.Services.AddSingleton<FoodService>();
 builder.Services.AddSingleton<FoodLogService>();
 
 builder.Services.AddSingleton(new NutriLifeStore(dataFile));
+// Nove uporabniske zgodbe: US12, US16, US18, US19, US21, US25, US26, US36
+builder.Services.AddSingleton<FoodHistoryService>();
+builder.Services.AddSingleton<EnergyBalanceService>();
+builder.Services.AddSingleton<RecipeDiscoveryService>();
+builder.Services.AddSingleton<MealPlanService>();
+builder.Services.AddSingleton<RecipeShoppingService>();
+builder.Services.AddSingleton(sp => new PriceService(
+    sp.GetRequiredService<NutriLifeStore>(),
+    DateOnly.FromDateTime(DateTime.UtcNow)));
 
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -104,6 +113,13 @@ app.MapFoodLogEndpoints();
 
 // Če imaš FoodNutritionEndpoints.cs in metodo MapFoodNutritionEndpoints:
 app.MapFoodNutritionEndpoints();
+
+app.MapFoodHistoryEndpoints();        // US12
+app.MapEnergyBalanceEndpoints();      // US25
+app.MapRecipeDiscoveryEndpoints();    // US16, US18
+app.MapMealPlanEndpoints();           // US19, US36
+app.MapRecipeShoppingEndpoints();     // US21
+app.MapPriceEndpoints();              // US26
 
 app.Run();
 

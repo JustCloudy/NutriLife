@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Linq;
 using Microsoft.AspNetCore.Builder;
@@ -164,7 +164,7 @@ public record ShoppingItemRequest(
     string? Name,
     decimal Quantity,
     string? Unit,
-    Guid? RecipeId);
+    string? RecipeId);
 
 // Shranjeni artikel
 public record ShoppingItem(
@@ -174,7 +174,7 @@ public record ShoppingItem(
     decimal Quantity,
     string? Unit,
     bool IsPurchased,
-    Guid? RecipeId);
+    string? RecipeId);
 
 // Shranjevanje in upravljanje nakupovalnega seznama
 public sealed class ShoppingService
@@ -187,7 +187,7 @@ public sealed class ShoppingService
         string name,
         decimal quantity,
         string? unit,
-        Guid? recipeId)
+        string? RecipeId)
     {
         var item = new ShoppingItem(
             Guid.NewGuid(),
@@ -196,7 +196,7 @@ public sealed class ShoppingService
             quantity,
             unit,
             false,
-            recipeId);
+            RecipeId);
 
         _items
             .GetOrAdd(userId, _ => new ConcurrentDictionary<Guid, ShoppingItem>())
