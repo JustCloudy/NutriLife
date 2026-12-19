@@ -199,7 +199,6 @@ public sealed class RecipeDiscoveryService
         var recommendations = _store.GetRecipes(null, null, null)
             .Where(recipe => IsAllowed(recipe, requiredTags, avoid))
             .Select(recipe => BuildRecommendation(recipe, goal, dailyCalories))
-            .OfType<RecipeRecommendation>()
             .OrderByDescending(r => r.Score)
             .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
             .Take(limit)
@@ -208,11 +207,9 @@ public sealed class RecipeDiscoveryService
         return new RecipeRecommendationResult(recommendations, ignored);
     }
 
-    private RecipeRecommendation? BuildRecommendation(Recipe recipe, NutritionGoalType goal, int? dailyCalories)
+    private RecipeRecommendation BuildRecommendation(Recipe recipe, NutritionGoalType goal, int? dailyCalories)
     {
-        var perServing = _store.GetRecipeNutrition(recipe.Id, 1)?.PerServing;
-        if (perServing is null)
-            return null;
+        var perServing = _store.GetRecipeNutrition(recipe.Id, 1)?.PerServing ?? Nutrition.Zero;
 
         var calories = (double)perServing.Calories;
         var protein = (double)perServing.ProteinGrams;
@@ -387,18 +384,13 @@ public sealed class RecipeDiscoveryService
             ? mapped
             : "contains-" + cleanTerm.ToLowerInvariant();
 
-        if (recipe.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
-            return true;
-
         foreach (var ingredient in recipe.Ingredients)
         {
             var product = _store.GetProduct(ingredient.ProductId);
-            if (product is null)
-                continue;
-
-            if (product.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase) ||
-                product.Name.Contains(cleanTerm, StringComparison.OrdinalIgnoreCase) ||
-                product.Id.Equals(cleanTerm, StringComparison.OrdinalIgnoreCase))
+            if (product is not null &&
+                (product.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase) ||
+                 product.Name.Contains(cleanTerm, StringComparison.OrdinalIgnoreCase) ||
+                 product.Id.Equals(cleanTerm, StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
             }

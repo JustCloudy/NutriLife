@@ -1,18 +1,85 @@
+name: NutriLife - testi, Docker in Azure
 
-name: Build and Push NutriLife Docker Image - Hal
-
+# Ob vsakem pushu (in pull requestu) se najprej pozenejo vsi unit in integracijski testi.
+# Docker slika se zgradi in objavi na Azure samo ob pushu na main in samo, ce so testi uspesni.
 on:
   push:
-    branches:
-      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  contents: read
 
 jobs:
-  build-and-push:
+  test:
+    name: Unit testi in pokritost kode
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore NutriLife.slnx
+
+      # Pozene vse teste in zahteva 100 % pokritost vrstic (samodejno generirana koda OpenAPI je izvzeta)
+      - name: Run tests and enforce 100% line coverage
+        run: >-
+          dotnet test NutriLife.slnx --no-restore
+          --logger "trx;LogFileName=nutrilife-tests.trx"
+          --results-directory TestResults
+          -p:CollectCoverage=true
+          -p:Threshold=100
+          -p:ThresholdType=line
+          -p:ThresholdStat=total
+          -p:CoverletOutputFormat=cobertura
+          -p:ExcludeByFile='**/Microsoft.AspNetCore.OpenApi.SourceGenerators/**/*.cs'
+
+      # Porocilo o testih (seznam vseh testov) v zavihku Checks
+      - name: Publish test report
+        if: ${{ success() || failure() }}
+        uses: dorny/test-reporter@v3.0.0
+        with:
+          name: NutriLife unit testi
+          path: '**/TestResults/*.trx'
+          reporter: dotnet-trx
+
+      # Povzetek pokritosti kode na strani zagona (Summary)
+      - name: Coverage summary
+        if: ${{ success() || failure() }}
+        run: |
+          if [ -f NutriLife.Api.Tests/coverage.cobertura.xml ]; then
+            dotnet tool install --global dotnet-reportgenerator-globaltool
+            reportgenerator \
+              -reports:NutriLife.Api.Tests/coverage.cobertura.xml \
+              -targetdir:coverage-report \
+              "-reporttypes:MarkdownSummaryGithub;Html"
+            cat coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload coverage report
+        if: ${{ success() || failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage-report
+          if-no-files-found: ignore
+
+  build-and-push:
+    name: Docker slika in objava na Azure
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
