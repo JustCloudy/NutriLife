@@ -1,4 +1,3 @@
-
 using NutriLife.Api;
 using System.Text.Json.Serialization;
 
@@ -24,6 +23,13 @@ builder.Services.AddOpenApi(options =>
                 BearerFormat = "JWT",
                 Description = "Vnesi svoj Bearer token."
             };
+
+        // Vsi endpointi uporabljajo Bearer zeton: Swagger ga bo poslal pri vsaki zahtevi
+        document.Security ??= new List<Microsoft.OpenApi.OpenApiSecurityRequirement>();
+        document.Security.Add(new Microsoft.OpenApi.OpenApiSecurityRequirement
+        {
+            [new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
 
         return Task.CompletedTask;
     });
