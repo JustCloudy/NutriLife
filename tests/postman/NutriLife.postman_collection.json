@@ -1,0 +1,4185 @@
+{
+  "info": {
+    "name": "NutriLife API - funkcionalni testi",
+    "description": "Funkcionalni testi REST API-ja NutriLife (GET, POST, PUT, PATCH, DELETE, vkljucno z negativnimi scenariji). Zazene se z: newman run NutriLife.postman_collection.json --env-var baseUrl=http://localhost:8080",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Auth",
+      "item": [
+        {
+          "name": "Registracija - uspesna (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now() + \"\" + Math.floor(Math.random() * 1000);",
+                  "pm.collectionVariables.set(\"suffix\", suffix);",
+                  "pm.collectionVariables.set(\"username\", \"ci\" + suffix);",
+                  "pm.collectionVariables.set(\"email\", \"ci\" + suffix + \"@nutrilife.test\");",
+                  "pm.collectionVariables.set(\"password\", \"Geslo123!\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Odgovor vsebuje id, username in email\", () => {",
+                  "  pm.expect(body).to.have.property(\"id\");",
+                  "  pm.expect(body.username).to.equal(pm.collectionVariables.get(\"username\"));",
+                  "  pm.expect(body.email).to.equal(pm.collectionVariables.get(\"email\"));",
+                  "});",
+                  "pm.test(\"Odgovor ne razkrije gesla\", () => pm.expect(JSON.stringify(body)).to.not.include(\"assword\"));",
+                  "pm.test(\"Glava Location obstaja\", () => pm.response.to.have.header(\"Location\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registracija - podvojen uporabnik (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Sporocilo o napaki obstaja\", () => pm.expect(body.message).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registracija - prekratko geslo (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"kratekuser\",\n  \"email\": \"kratek@nutrilife.test\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Sporocilo omenja geslo\", () => pm.expect(body.message).to.include(\"Geslo\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registracija - neveljaven e-postni naslov (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"neveljavenmail\",\n  \"email\": \"to-ni-email\",\n  \"password\": \"Geslo123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prijava - napacno geslo (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailOrUsername\": \"{{username}}\",\n  \"password\": \"napacnogeslo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prijava - manjkajoci podatki (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailOrUsername\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prijava - uspesna (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailOrUsername\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Odgovor vsebuje zeton in uporabnika\", () => {",
+                  "  pm.expect(body.token).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.user.username).to.equal(pm.collectionVariables.get(\"username\"));",
+                  "  pm.expect(body).to.have.property(\"expiresAtUtc\");",
+                  "});",
+                  "pm.collectionVariables.set(\"token\", body.token);",
+                  "pm.collectionVariables.set(\"userId\", body.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trenutni uporabnik (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Id se ujema s prijavljenim uporabnikom\", () => pm.expect(body.id).to.equal(pm.collectionVariables.get(\"userId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trenutni uporabnik - brez zetona (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trenutni uporabnik - neveljaven zeton (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer neveljaven-zeton"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Izdelki in recepti",
+      "item": [
+        {
+          "name": "Seznam izdelkov (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Odgovor je neprazen seznam\", () => pm.expect(body).to.be.an(\"array\").and.not.empty);",
+                  "pm.test(\"Vsak izdelek ima id, name in per100Grams\", () => body.forEach(p => {",
+                  "  pm.expect(p).to.have.property(\"id\"); pm.expect(p).to.have.property(\"name\"); pm.expect(p.per100Grams).to.have.property(\"calories\");",
+                  "}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Izdelek po id (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/oats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "oats"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Id je oats\", () => pm.expect(body.id).to.equal(\"oats\"));",
+                  "pm.test(\"Kalorije so pozitivne\", () => pm.expect(body.per100Grams.calories).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Izdelek - neobstojec (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/ne-obstaja",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "ne-obstaja"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Seznam receptov (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recipes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Seznam receptov ni prazen\", () => pm.expect(body).to.be.an(\"array\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iskanje receptov po imenu (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes?q=ovsena",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recipes"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ovsena"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Najden je vsaj en recept z ovsom\", () => pm.expect(body.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Podrobnosti recepta (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes/overnight-oats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recipes",
+                "overnight-oats"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Recept ima sestavine\", () => pm.expect(body.ingredients).to.be.an(\"array\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recept - neobstojec (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes/ne-obstaja",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recipes",
+                "ne-obstaja"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hranilne vrednosti recepta (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes/overnight-oats/nutrition?servings=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recipes",
+                "overnight-oats",
+                "nutrition"
+              ],
+              "query": [
+                {
+                  "key": "servings",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Odgovor vsebuje perServing in wholeRecipe\", () => { pm.expect(body.servings).to.equal(2); pm.expect(body).to.have.property(\"perServing\"); pm.expect(body).to.have.property(\"wholeRecipe\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hranilne vrednosti recepta - 0 porcij (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes/overnight-oats/nutrition?servings=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recipes",
+                "overnight-oats",
+                "nutrition"
+              ],
+              "query": [
+                {
+                  "key": "servings",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Priljubljeni recepti, cilj in vnos po userId",
+      "item": [
+        {
+          "name": "Nastavitev cilja (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "goal"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goal\": \"GainMuscle\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled cilja (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "goal"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Cilj je GainMuscle\", () => pm.expect(body.goal).to.equal(\"GainMuscle\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cilj neznanega uporabnika (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/neznan-{{suffix}}/goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "neznan-{{suffix}}",
+                "goal"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dodaj priljubljen recept (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/favorites/overnight-oats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "favorites",
+                "overnight-oats"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Seznam priljubljenih (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "favorites"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Seznam vsebuje overnight-oats\", () => pm.expect(JSON.stringify(body)).to.include(\"overnight-oats\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dodaj neobstojec recept med priljubljene (negativni)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/favorites/ne-obstaja",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "favorites",
+                "ne-obstaja"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Odstrani priljubljen recept (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/favorites/overnight-oats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "favorites",
+                "overnight-oats"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dnevni cilj - negativne vrednosti (negativni)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/daily-target",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "daily-target"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target\": {\n    \"calories\": -5,\n    \"proteinGrams\": 10,\n    \"carbohydrateGrams\": 10,\n    \"fatGrams\": 10\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nastavitev dnevnega cilja (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/daily-target",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "daily-target"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target\": {\n    \"calories\": 2200,\n    \"proteinGrams\": 120,\n    \"carbohydrateGrams\": 250,\n    \"fatGrams\": 70\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vnos zaužitega izdelka (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/intake",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "intake"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"oats\",\n  \"date\": \"2026-12-01\",\n  \"grams\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Vnos ima id in izracunana hranila\", () => { pm.expect(body).to.have.property(\"id\"); pm.expect(body.nutrition.calories).to.equal(389); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vnos - 0 gramov (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/intake",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "intake"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"oats\",\n  \"date\": \"2026-12-01\",\n  \"grams\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vnos - neobstojec izdelek (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/intake",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "intake"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"ne-obstaja\",\n  \"date\": \"2026-12-01\",\n  \"grams\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preostala hranila za dan (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ci-{{suffix}}/remaining-nutrition?date=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ci-{{suffix}}",
+                "remaining-nutrition"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Preostale kalorije = cilj - zauzito\", () => pm.expect(body.remaining.calories).to.equal(2200 - 389));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preostala hranila - brez cilja (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/brezcilja-{{suffix}}/remaining-nutrition?date=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "brezcilja-{{suffix}}",
+                "remaining-nutrition"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Profil, prehranski cilj in omejitve",
+      "item": [
+        {
+          "name": "Profil - brez zetona (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profil - neveljavna visina (negativni)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 25,\n  \"sex\": \"Male\",\n  \"heightCm\": 50,\n  \"weightKg\": 80\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profil - manjkajoca polja (negativni)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vnos profila (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 25,\n  \"sex\": \"Male\",\n  \"heightCm\": 180,\n  \"weightKg\": 80\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Profil je shranjen\", () => { pm.expect(body.age).to.equal(25); pm.expect(body.heightCm).to.equal(180); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delni popravek profila (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weightKg\": 78.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Teza je posodobljena, visina ostane\", () => { pm.expect(body.weightKg).to.equal(78.5); pm.expect(body.heightCm).to.equal(180); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled profila (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Teza je 78.5\", () => pm.expect(body.weightKg).to.equal(78.5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prehranski cilj - neveljaven (negativni)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nutrition-goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "nutrition-goal"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goalType\": \"Neznan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nastavitev prehranskega cilja (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nutrition-goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "nutrition-goal"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goalType\": \"LoseWeight\",\n  \"targetWeightKg\": 75\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Cilj je LoseWeight\", () => pm.expect(body.goalType).to.equal(\"LoseWeight\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled prehranskega cilja (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nutrition-goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "nutrition-goal"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Ciljna teza je 75\", () => pm.expect(body.targetWeightKg).to.equal(75));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Moznosti prehranskih ciljev (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nutrition-goal/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "nutrition-goal",
+                "options"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Tri moznosti\", () => pm.expect(body).to.have.lengthOf(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Izbris prehranskega cilja (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nutrition-goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "nutrition-goal"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prehranski cilj po izbrisu (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nutrition-goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "nutrition-goal"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prehranske omejitve - prazen vnos v seznamu (negativni)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dietary-restrictions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dietary-restrictions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergies\": [\n    \"\",\n    \"oreski\"\n  ],\n  \"intolerances\": [],\n  \"dietaryPreferences\": [],\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nastavitev prehranskih omejitev (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dietary-restrictions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dietary-restrictions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergies\": [\n    \"oreski\"\n  ],\n  \"intolerances\": [\n    \"laktoza\"\n  ],\n  \"dietaryPreferences\": [\n    \"vegetarian\"\n  ],\n  \"notes\": \"Brez mleka\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Alergije vsebujejo oreski\", () => pm.expect(body.allergies).to.include(\"oreski\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delni popravek omejitev (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dietary-restrictions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dietary-restrictions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Posodobljena opomba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Opomba je posodobljena\", () => pm.expect(body.notes).to.equal(\"Posodobljena opomba\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled omejitev (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dietary-restrictions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dietary-restrictions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Intolerance so ohranjene\", () => pm.expect(body.intolerances).to.include(\"laktoza\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Izbris omejitev (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dietary-restrictions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dietary-restrictions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Zivila in prehranski dnevnik",
+      "item": [
+        {
+          "name": "Dodaj zivilo v katalog (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/foods",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Testno zivilo {{suffix}}\",\n  \"category\": \"Test\",\n  \"caloriesPer100g\": 120,\n  \"proteinGPer100g\": 10,\n  \"carbsGPer100g\": 15,\n  \"fatGPer100g\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Zivilo ima id\", () => pm.expect(body.id).to.be.a(\"string\").and.not.empty);",
+                  "pm.collectionVariables.set(\"foodId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dodaj zivilo - kratko ime (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/foods",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"a\",\n  \"category\": \"Test\",\n  \"caloriesPer100g\": 120,\n  \"proteinGPer100g\": 10,\n  \"carbsGPer100g\": 15,\n  \"fatGPer100g\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dodaj zivilo - kalorije prevelike (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/foods",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Prevec kalorij\",\n  \"category\": \"Test\",\n  \"caloriesPer100g\": 5000,\n  \"proteinGPer100g\": 10,\n  \"carbsGPer100g\": 15,\n  \"fatGPer100g\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iskanje zivil (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/foods?query=Testno",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "foods"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "Testno"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Najden je vsaj en zadetek\", () => { pm.expect(body.count).to.be.above(0); pm.expect(body.items).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zivilo po id (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/foods/{{foodId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "foods",
+                "{{foodId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Id se ujema\", () => pm.expect(body.id).to.equal(pm.collectionVariables.get(\"foodId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zivilo - neobstojec id (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/foods/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "foods",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dnevnik - vnos brez zetona (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/food-log",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "food-log"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"foodId\": \"{{foodId}}\",\n  \"quantityGrams\": 200,\n  \"date\": \"2026-12-01\",\n  \"mealType\": \"Lunch\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dnevnik - neveljavna kolicina (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/food-log",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "food-log"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"foodId\": \"{{foodId}}\",\n  \"quantityGrams\": 0,\n  \"date\": \"2026-12-01\",\n  \"mealType\": \"Lunch\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dnevnik - vnos zivila (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/food-log",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "food-log"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"foodId\": \"{{foodId}}\",\n  \"quantityGrams\": 200,\n  \"date\": \"2026-12-01\",\n  \"mealType\": \"Lunch\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Vnos ima id\", () => pm.expect(body).to.have.property(\"id\"));",
+                  "pm.collectionVariables.set(\"logId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dnevnik - pregled dneva (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/food-log?date=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "food-log"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dnevnik - povzetek dneva (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/food-log/summary?date=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "food-log",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dnevnik - izbris vnosa (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/food-log/{{logId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "food-log",
+                "{{logId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dnevnik - ponoven izbris (negativni)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/food-log/{{logId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "food-log",
+                "{{logId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Nakupovalni seznam",
+      "item": [
+        {
+          "name": "Nakupovalni seznam - brez zetona (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dodaj artikel - prazno ime (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"quantity\": 1,\n  \"unit\": \"kg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dodaj artikel - kolicina 0 (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Moka\",\n  \"quantity\": 0,\n  \"unit\": \"kg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dodaj artikel (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Moka\",\n  \"quantity\": 2,\n  \"unit\": \"kg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Artikel je nekupljen\", () => { pm.expect(body.name).to.equal(\"Moka\"); pm.expect(body.isPurchased).to.be.false; });",
+                  "pm.collectionVariables.set(\"shopId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled seznama (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Seznam vsebuje dodani artikel\", () => pm.expect(body.some(i => i.id === pm.collectionVariables.get(\"shopId\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Urejanje artikla (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping/{{shopId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping",
+                "{{shopId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Polnozrnata moka\",\n  \"quantity\": 3,\n  \"unit\": \"kg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Artikel je posodobljen\", () => { pm.expect(body.name).to.equal(\"Polnozrnata moka\"); pm.expect(body.quantity).to.equal(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Oznacitev kot kupljeno (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping/{{shopId}}/purchased?isPurchased=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping",
+                "{{shopId}}",
+                "purchased"
+              ],
+              "query": [
+                {
+                  "key": "isPurchased",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Artikel je kupljen\", () => pm.expect(body.isPurchased).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Urejanje neobstojecega artikla (negativni)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Karkoli\",\n  \"quantity\": 1,\n  \"unit\": \"kg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Izbris artikla (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping/{{shopId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping",
+                "{{shopId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ponoven izbris artikla (negativni)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping/{{shopId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping",
+                "{{shopId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Opomniki",
+      "item": [
+        {
+          "name": "Opomnik - neveljavna vrsta (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Neznan\",\n  \"time\": \"09:00:00\",\n  \"message\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Opomnik - manjka ura (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Water\",\n  \"message\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ustvari opomnik (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Water\",\n  \"time\": \"09:00:00\",\n  \"message\": \"Popij kozarec vode\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Opomnik je aktiven\", () => { pm.expect(body.type).to.equal(\"Water\"); pm.expect(body.isActive).to.be.true; });",
+                  "pm.collectionVariables.set(\"reminderId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Seznam opomnikov (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Seznam ni prazen\", () => pm.expect(body).to.be.an(\"array\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Urejanje opomnika (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders/{{reminderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders",
+                "{{reminderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Meal\",\n  \"time\": \"12:30:00\",\n  \"message\": \"Kosilo\",\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Opomnik je posodobljen\", () => { pm.expect(body.type).to.equal(\"Meal\"); pm.expect(body.isActive).to.be.false; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Izbris opomnika (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders/{{reminderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders",
+                "{{reminderId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Izbris neobstojecega opomnika (negativni)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders/{{reminderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders",
+                "{{reminderId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Voda, teza in koraki",
+      "item": [
+        {
+          "name": "Vnos vode (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/water",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "water"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-01\",\n  \"amountMl\": 250\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Kolicina je 250 ml\", () => pm.expect(body.amountMl).to.equal(250));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vnos vode - negativna kolicina (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/water",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "water"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-01\",\n  \"amountMl\": -10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled vode za dan (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/water/2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "water",
+                "2026-12-01"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vnos teze (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/weight",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "weight"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-01\",\n  \"weightKg\": 79.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Teza je 79.5\", () => pm.expect(body.weightKg).to.equal(79.5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vnos teze - neveljavna (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/weight",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "weight"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-01\",\n  \"weightKg\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled teze (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/weight",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "weight"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nastavitev cilja korakov (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/steps/goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "steps",
+                "goal"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dailyGoal\": 9000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cilj korakov - neveljaven (negativni)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/steps/goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "steps",
+                "goal"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dailyGoal\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled cilja korakov (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/steps/goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "steps",
+                "goal"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vnos korakov za dan (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/steps/2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "steps",
+                "2026-12-01"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"steps\": 7500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled korakov za dan (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/steps/2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "steps",
+                "2026-12-01"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Nacrt obrokov",
+      "item": [
+        {
+          "name": "Nacrt - neobstojec recept (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meal-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meal-plan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-20\",\n  \"mealType\": \"Dinner\",\n  \"recipeId\": \"ne-obstaja\",\n  \"servings\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dodaj recept v nacrt (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meal-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meal-plan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-20\",\n  \"mealType\": \"Breakfast\",\n  \"recipeId\": \"overnight-oats\",\n  \"servings\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Nacrt ima id\", () => pm.expect(body).to.have.property(\"id\"));",
+                  "pm.collectionVariables.set(\"planId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pregled nacrta (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meal-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meal-plan"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Posodobitev nacrta (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meal-plan/{{planId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meal-plan",
+                "{{planId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-21\",\n  \"mealType\": \"Lunch\",\n  \"recipeId\": \"chicken-rice\",\n  \"servings\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hranilne vrednosti nacrta (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meal-plan/nutrition?from=2026-12-20&to=2026-12-22",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meal-plan",
+                "nutrition"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-20"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-22"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Odgovor je objekt\", () => pm.expect(body).to.be.an(\"object\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Izbris iz nacrta (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meal-plan/{{planId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meal-plan",
+                "{{planId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ponoven izbris iz nacrta (negativni)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meal-plan/{{planId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meal-plan",
+                "{{planId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 Odjava",
+      "item": [
+        {
+          "name": "Odjava (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zeton po odjavi ni vec veljaven (negativni)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Odjava z ze neveljavnim zetonom (negativni)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusna koda je 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Odzivni cas pod 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}

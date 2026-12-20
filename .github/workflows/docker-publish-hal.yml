@@ -1,7 +1,10 @@
 name: NutriLife - testi, Docker in Azure
 
-# Ob vsakem pushu (in pull requestu) se najprej pozenejo vsi unit in integracijski testi.
-# Docker slika se zgradi in objavi na Azure samo ob pushu na main in samo, ce so testi uspesni.
+# Zaporedje: test -> functional-tests -> build -> deploy
+# 1. test: unit in integracijski testi (MSTest) s 100 % pokritostjo.
+# 2. functional-tests: Docker slika se zgradi lokalno, zazene se kontejner in Postman zbirka (Newman) preveri REST API od zunaj.
+# 3. build: slika se objavi na Docker Hub (latest + oznaka commita), samo ob pushu na main.
+# 4. deploy: slika se namesti v Azure Web App, samo ce so prestali vsi prejsnji koraki.
 on:
   push:
   pull_request:
@@ -10,6 +13,12 @@ on:
 permissions:
   checks: write
   contents: read
+
+env:
+  IMAGE_NAME: nutrilife-api
+  API_PORT: 8080
+  POSTMAN_COLLECTION: tests/postman/NutriLife.postman_collection.json
+  DOCKER_REPO: hribar/nutrilife-api_repozitorij
 
 jobs:
   test:
@@ -71,9 +80,79 @@ jobs:
           path: coverage-report
           if-no-files-found: ignore
 
-  build-and-push:
-    name: Docker slika in objava na Azure
+  functional-tests:
+    name: Funkcionalni testi (Postman / Newman)
     needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker image (lokalno, brez pusha)
+        run: docker build -t ${{ env.IMAGE_NAME }}:ci -f ./Dockerfile .
+
+      - name: Start API container
+        run: >
+          docker run -d --name nutrilife-api
+          -p ${{ env.API_PORT }}:8080
+          -e ASPNETCORE_ENVIRONMENT=Development
+          ${{ env.IMAGE_NAME }}:ci
+
+      - name: Wait for API
+        run: |
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://localhost:${{ env.API_PORT }}/api/products; then
+              echo "API je pripravljen"; exit 0
+            fi
+            echo "Cakam na API ($i/30)..."; sleep 2
+          done
+          echo "API se ni zagnal"; docker logs nutrilife-api; exit 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Newman
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: Check Postman collection exists
+        run: |
+          if [ ! -f "${{ env.POSTMAN_COLLECTION }}" ]; then
+            echo "::error::Zbirka ${{ env.POSTMAN_COLLECTION }} ne obstaja v repozitoriju"; exit 1
+          fi
+
+      - name: Run Postman functional tests
+        run: >
+          newman run ${{ env.POSTMAN_COLLECTION }}
+          --env-var "baseUrl=http://localhost:${{ env.API_PORT }}"
+          --reporters cli,junit,htmlextra
+          --reporter-junit-export NewmanResults/newman-results.xml
+          --reporter-htmlextra-export NewmanResults/newman-report.html
+
+      - name: API container logs (ob napaki)
+        if: failure()
+        run: docker logs nutrilife-api
+
+      - name: Functional test report
+        uses: dorny/test-reporter@v3.0.0
+        if: ${{ !cancelled() }}
+        with:
+          name: Postman funkcionalni testi
+          path: NewmanResults/*.xml
+          reporter: java-junit
+
+      - name: Upload Newman results
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: functional-test-results
+          path: NewmanResults
+
+  build:
+    name: Docker slika (Docker Hub)
+    needs: [test, functional-tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
@@ -97,12 +176,18 @@ jobs:
           file: ./Dockerfile
           push: true
           tags: |
-            hribar/nutrilife-api_repozitorij:latest
-            hribar/nutrilife-api_repozitorij:${{ github.sha }}
+            ${{ env.DOCKER_REPO }}:latest
+            ${{ env.DOCKER_REPO }}:${{ github.sha }}
 
+  deploy:
+    name: Namestitev v Azure
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
       - name: Deploy Docker image to Azure Web App
         uses: azure/webapps-deploy@v3
         with:
           app-name: NutriLifeaplikacija
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          images: hribar/nutrilife-api_repozitorij:${{ github.sha }}
+          images: ${{ env.DOCKER_REPO }}:${{ github.sha }}
